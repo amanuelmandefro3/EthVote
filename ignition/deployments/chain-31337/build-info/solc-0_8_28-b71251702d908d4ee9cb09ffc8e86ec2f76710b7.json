@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-b71251702d908d4ee9cb09ffc8e86ec2f76710b7",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/Voting.sol": "project/contracts/Voting.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Voting.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\npragma solidity ^0.8.28;\n\ncontract Voting {\n    struct Candidate {\n        string name;\n        uint voteCount;\n    }\n\n    address public owner;\n    Candidate[] public candidates;\n    mapping(address => bool) public hasVoted;\n\n    event CandidateAdded(uint indexed candidateIndex, string name);\n    event VoteCast(address indexed voter, uint indexed candidateIndex);\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Only owner can perform this action\");\n        _;\n    }\n\n    modifier hasNotVoted() {\n        require(!hasVoted[msg.sender], \"You have already voted\");\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function addCandidate(string memory name) public onlyOwner {\n        require(bytes(name).length > 0, \"Candidate name cannot be empty\");\n        candidates.push(Candidate({\n            name: name,\n            voteCount: 0\n        }));\n        emit CandidateAdded(candidates.length - 1, name);\n    }\n\n    function vote(uint candidateIndex) public hasNotVoted {\n        require(candidateIndex < candidates.length, \"Invalid candidate index\");\n        candidates[candidateIndex].voteCount++;\n        hasVoted[msg.sender] = true;\n        emit VoteCast(msg.sender, candidateIndex);\n    }\n\n    function getCandidates() public view returns (Candidate[] memory) {\n        return candidates;\n    }\n\n    function getWinner() public view returns (string memory) {\n        require(candidates.length > 0, \"No candidates available\");\n        \n        uint maxVotes = 0;\n        uint winnerIndex = 0;\n        bool hasTie = false;\n\n        for (uint i = 0; i < candidates.length; i++) {\n            if (candidates[i].voteCount > maxVotes) {\n                maxVotes = candidates[i].voteCount;\n                winnerIndex = i;\n                hasTie = false;\n            } else if (candidates[i].voteCount == maxVotes && maxVotes > 0) {\n                hasTie = true;\n            }\n        }\n\n        if (hasTie && maxVotes > 0) {\n            return \"Tie - Multiple candidates have the same vote count\";\n        }\n\n        return candidates[winnerIndex].name;\n    }\n\n    function getCandidateCount() public view returns (uint) {\n        return candidates.length;\n    }\n}\n\n"
+      }
+    }
+  }
+}
